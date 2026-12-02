@@ -4,6 +4,11 @@
 3. Download artifacts: `boat-speed.levipack` + signature report.
 4. Pick the right function from the report, paste its `sig:` into `kBoatSpeedSignature` in `src/BoatSpeed.cpp`, rerun, install the .levipack in LeviLaunchroid.
 
+## Forward speed fix
+- The multiplier now scales both left and right paddle-force fields together, rather than only one side.
+- Both paddle animation phases are compensated so the paddles animate at normal speed while thrust is increased.
+- Test with both forward paddles engaged; steering with only one paddle should still turn the boat.
+
 ## Layout
 ```
 manifest.json            -> goes at the root of the .levipack

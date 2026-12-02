@@ -38,8 +38,10 @@ constexpr const char *kSigControlB =
 constexpr const char *kModuleId = "boat_speed.module";
 constexpr const char *kSpeedKey = "boatSpeed";
 
-constexpr std::size_t kPaddlePhaseOffset = 0x0C;
-constexpr std::size_t kPaddleForceOffset = 0x10;
+constexpr std::size_t kLeftPaddlePhaseOffset = 0x08;
+constexpr std::size_t kRightPaddlePhaseOffset = 0x0C;
+constexpr std::size_t kLeftPaddleForceOffset = 0x10;
+constexpr std::size_t kRightPaddleForceOffset = 0x14;
 
 std::atomic<int> gSpeed{1};
 
@@ -55,19 +57,28 @@ inline void callScaled(ControlFn orig, void *a0, void *a1, void *a2, void *a3,
     return;
   }
   auto *base = static_cast<char *>(a2);
-  auto *force = reinterpret_cast<float *>(base + kPaddleForceOffset);
-  auto *phase = reinterpret_cast<float *>(base + kPaddlePhaseOffset);
-  const float oldForce = *force;
-  const float oldPhase = *phase;
+  auto *leftForce = reinterpret_cast<float *>(base + kLeftPaddleForceOffset);
+  auto *rightForce = reinterpret_cast<float *>(base + kRightPaddleForceOffset);
+  auto *leftPhase = reinterpret_cast<float *>(base + kLeftPaddlePhaseOffset);
+  auto *rightPhase = reinterpret_cast<float *>(base + kRightPaddlePhaseOffset);
+  const float oldLeftForce = *leftForce;
+  const float oldRightForce = *rightForce;
+  const float oldLeftPhase = *leftPhase;
+  const float oldRightPhase = *rightPhase;
   const float m = static_cast<float>(mult);
 
-  *force = oldForce * m;
+  *leftForce = oldLeftForce * m;
+  *rightForce = oldRightForce * m;
   orig(a0, a1, a2, a3, a4, a5, a6, a7);
-  *force = oldForce;
+  *leftForce = oldLeftForce;
+  *rightForce = oldRightForce;
 
-  // Keep the paddle animation at its normal speed (skip if it wrapped around).
-  const float newPhase = *phase;
-  if (newPhase >= oldPhase) *phase = oldPhase + (newPhase - oldPhase) / m;
+  const float newLeftPhase = *leftPhase;
+  const float newRightPhase = *rightPhase;
+  if (newLeftPhase >= oldLeftPhase)
+    *leftPhase = oldLeftPhase + (newLeftPhase - oldLeftPhase) / m;
+  if (newRightPhase >= oldRightPhase)
+    *rightPhase = oldRightPhase + (newRightPhase - oldRightPhase) / m;
 }
 
 void detourA(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6, void *a7) {

@@ -5,11 +5,10 @@
 // runs once per boat per tick. Its arguments are
 //   x0 StrictEntityContext&   x1 BoatMovementComponent&   x2 BoatPaddleComponent&
 //   x3 StateVectorComponent&  x4 ActorRotationComponent&  x5 view/optional
-// It computes   posDelta = (posDelta + paddleAccel) * friction   where
-//   paddleAccel ~ 0.0138 * BoatPaddleComponent[+0x10]  (paddle force)
-// so scaling the paddle force by N scales acceleration, and top speed, by N
-// without destabilising the friction term. [+0x0C] is the paddle animation phase,
-// which that function also advances by the force; we undo the extra advance.
+// It computes posDelta = (posDelta + paddleAccel) * friction. The component
+// stores separate left/right paddle phases at +0x08/+0x0C and force values at
+// +0x10/+0x14. Scale both forces together so forward paddling stays balanced;
+// undo the extra phase advance so paddle animation remains vanilla-speed.
 //
 // Offsets/signatures below were taken from libminecraftpe.so (arm64) of the game
 // version you uploaded. After a Minecraft update the signatures may need redoing
